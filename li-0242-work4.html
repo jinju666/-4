@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>鲜花绿植商城</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft YaHei",system-ui,sans-serif;}
+body{background:linear-gradient(135deg,#eef7f0 0%,#fdf3f6 100%);min-height:100vh;padding:30px 16px;}
+.container{max-width:920px;margin:0 auto;}
+h1{text-align:center;color:#2c5c3e;margin-bottom:24px;}
+.clock-wrap{text-align:center;margin-bottom:30px;background:#fff;padding:22px;border-radius:16px;box-shadow:0 4px 16px rgba(44,92,62,0.1);}
+.clock{width:160px;height:160px;border:3px solid #333;border-radius:50%;position:relative;margin:0 auto;background:#fafdfb;}
+.hand{position:absolute;bottom:50%;left:50%;transform-origin:bottom center;background:#222;border-radius:4px;}
+.hour{width:6px;height:45px;margin-left:-3px;background:#111;}
+.min{width:4px;height:60px;margin-left:-2px;background:#333;}
+.sec{width:2px;height:70px;margin-left:-1px;background:#c0392b;}
+#timeText{margin-top:12px;font-size:16px;color:#444;}
+.goods-list{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:28px;}
+.item{border:1px solid #ddd;padding:18px;border-radius:14px;background:#f8fbf9;box-shadow:0 2px 10px rgba(44,92,62,0.08);}
+.item h3{color:#2c5c3e;margin-bottom:8px;}
+.item p{color:#555;margin:4px 0;}
+.addBtn{margin-top:12px;padding:8px 16px;background:#4b8c64;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:15px;}
+.addBtn:hover{background:#3a704f;}
+.cart{border:1px solid #bbb;padding:22px;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,0.06);}
+.cart h2{margin-bottom:12px;color:#2c5c3e;}
+.cart-item{padding:9px 0;border-bottom:1px solid #eee;}
+.cart-item button{margin:0 6px;padding:3px 10px;border:none;background:#4b8c64;color:#fff;border-radius:5px;cursor:pointer;}
+.calc-info{margin-top:18px;line-height:1.9;}
+.final{font-weight:bold;color:#b82626;font-size:19px;}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>💐鲜花绿植商城</h1>
+
+    <div class="clock-wrap">
+        <div class="clock" id="clock">
+            <div class="hand hour" id="h"></div>
+            <div class="hand min" id="m"></div>
+            <div class="hand sec" id="s"></div>
+        </div>
+        <div id="timeText"></div>
+    </div>
+
+    <div class="goods-list">
+        <div class="item">
+            <h3>🌹玫瑰鲜花束</h3>
+            <p>价格：49 元</p>
+            <p>浪漫红玫瑰，节日送礼优选</p>
+            <button class="addBtn" data-name="玫瑰鲜花束" data-price="49">加入购物车</button>
+        </div>
+        <div class="item">
+            <h3>🌵多肉组合盆栽</h3>
+            <p>价格：32 元</p>
+            <p>桌面小盆栽，养护简单好养活</p>
+            <button class="addBtn" data-name="多肉组合盆栽" data-price="32">加入购物车</button>
+        </div>
+        <div class="item">
+            <h3>🌻向日葵花束</h3>
+            <p>价格：39 元</p>
+            <p>清新阳光，治愈感花束</p>
+            <button class="addBtn" data-name="向日葵花束" data-price="39">加入购物车</button>
+        </div>
+    </div>
+
+    <div class="cart">
+        <h2>🛒购物车</h2>
+        <div id="cartBody"></div>
+        <div class="calc-info">
+            <p>商品总额：<span id="sumGoods">0</span> 元</p>
+            <p>配送费：<span id="deliverFee">0</span> 元</p>
+            <p>金额优惠：<span id="discountMoney">0</span> 元</p>
+            <p>限时优惠：<span id="discountTime">0</span> 元</p>
+            <p class="final">应付合计：<span id="finalPay">0</span> 元</p>
+        </div>
+    </div>
+</div>
+
+<script>
+// 学号末位2：09:00-11:00减6元；18:00-20:00减4元
+var timePromoList = [
+    {sH:9,  sM:0, eH:11, eM:0, val:6},
+    {sH:18, sM:0, eH:20, eM:0, val:4}
+];
+
+var cart = [];
+
+function drawClock(){
+    var now = new Date();
+    var h = now.getHours();
+    var m = now.getMinutes();
+    var s = now.getSeconds();
+    document.getElementById("timeText").innerText = now.toLocaleString();
+    var degH = (h % 12) * 30 + m * 0.5;
+    var degM = m * 6;
+    var degS = s * 6;
+    document.getElementById("h").style.transform = "rotate(" + degH + "deg)";
+    document.getElementById("m").style.transform = "rotate(" + degM + "deg)";
+    document.getElementById("s").style.transform = "rotate(" + degS + "deg)";
+}
+setInterval(drawClock, 1000);
+drawClock();
+
+function getTimeDiscount(){
+    var now = new Date();
+    var cur = now.getHours() * 60 + now.getMinutes();
+    for(var i = 0; i < timePromoList.length; i++){
+        var p = timePromoList[i];
+        var start = p.sH * 60 + p.sM;
+        var end = p.eH * 60 + p.eM;
+        if(cur >= start && cur <= end) return p.val;
+    }
+    return 0;
+}
+
+function calcAll(){
+    var totalGoods = 0;
+    for(var i = 0; i < cart.length; i++){
+        totalGoods += cart[i].price * cart[i].count;
+    }
+    var deliverFee = 0;
+    var moneyDiscount = 0;
+    if(totalGoods >= 59 && totalGoods < 99){
+        deliverFee = 6;
+    }else if(totalGoods >= 99){
+        moneyDiscount = 10;
+        deliverFee = 0;
+    }
+    var timeDiscount = getTimeDiscount();
+    var finalPay = totalGoods + deliverFee - moneyDiscount - timeDiscount;
+    if(finalPay < 0) finalPay = 0;
+
+    document.getElementById("sumGoods").innerText = totalGoods;
+    document.getElementById("deliverFee").innerText = deliverFee;
+    document.getElementById("discountMoney").innerText = moneyDiscount;
+    document.getElementById("discountTime").innerText = timeDiscount;
+    document.getElementById("finalPay").innerText = finalPay;
+}
+
+function renderCart(){
+    var box = document.getElementById("cartBody");
+    box.innerHTML = "";
+    for(var i = 0; i < cart.length; i++){
+        var g = cart[i];
+        var div = document.createElement("div");
+        div.className = "cart-item";
+        div.innerHTML = g.name + "｜单价" + g.price + "元" +
+            " <button onclick=\"changeCount(" + i + ",-1)\">‑</button> " +
+            "<span>" + g.count + "</span> " +
+            "<button onclick=\"changeCount(" + i + ",1)\">+</button> " +
+            "小计：" + (g.price * g.count) + "元";
+        box.appendChild(div);
+    }
+    calcAll();
+}
+
+function changeCount(idx, delta){
+    cart[idx].count += delta;
+    if(cart[idx].count <= 0) cart.splice(idx, 1);
+    renderCart();
+}
+
+var btns = document.querySelectorAll(".addBtn");
+for(var k = 0; k < btns.length; k++){
+    btns[k].onclick = function(){
+        var name = this.dataset.name;
+        var price = Number(this.dataset.price);
+        var found = null;
+        for(var j = 0; j < cart.length; j++){
+            if(cart[j].name === name){ found = cart[j]; break; }
+        }
+        if(found){
+            found.count += 1;
+        }else{
+            cart.push({name:name, price:price, count:1});
+        }
+        renderCart();
+    };
+}
+renderCart();
+</script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
